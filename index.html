@@ -250,6 +250,8 @@ const T = 20, N = D0.jogos.length, names = D0.times;
 const short = {"Athletico-PR":"Athletico","Internacional":"Inter","Chapecoense":"Chape"};
 const nm = t => short[names[t]] || names[t];
 const GREMIO = names.indexOf('Grêmio');
+// classificação atual: pontos, vitórias, saldo, gols pró
+const ORDEM = [...Array(T).keys()].sort((a, b) => (D0.pontos[b] - D0.pontos[a]) || (D0.vitorias[b] - D0.vitorias[a]) || (D0.saldo[b] - D0.saldo[a]) || (D0.golsPro[b] - D0.golsPro[a]));
 let CUR = D0, GF = 'all';
 const PAL = 1;   // Palmeiras campeão da Libertadores (28/11)
 
@@ -345,7 +347,7 @@ function combos(){
 function heat(){
   const qs = ['--q1','--q2','--q3','--q4','--q5','--q6','--q7'], n = tot();
   let h = '<tr><th class="team">Time</th>' + [...Array(T).keys()].map(p => `<th class="p">${p + 1}º</th>`).join('') + '</tr>';
-  for (let t = 0; t < T; t++){
+  for (const t of ORDEM){
     const row = posRow(t);
     h += `<tr><td class="team">${nm(t)} <span class="tag">${D0.pontos[t]}</span></td>`;
     for (let p = 0; p < T; p++){
@@ -366,7 +368,7 @@ function heat(){
 const RESN = ['Vitória', 'Empate', 'Derrota'];
 function gameLabel(g, t){ const [m, v] = D0.jogos[g]; return m === t ? `x ${nm(v)} (casa)` : `x ${nm(m)} (fora)`; }
 const sel = document.getElementById('teamSel');
-sel.innerHTML = [...Array(T).keys()].map(t => `<option value="${t}">${names[t]} (${D0.pontos[t]} pts)</option>`).join('');
+sel.innerHTML = ORDEM.map(t => `<option value="${t}">${names[t]} (${D0.pontos[t]} pts)</option>`).join('');
 sel.value = names.indexOf('Internacional');
 sel.onchange = teamView;
 function teamView(){
